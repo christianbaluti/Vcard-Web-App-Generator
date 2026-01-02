@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>vCard QR Code Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- QRCode.js -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white shadow-xl rounded-2xl w-full max-w-2xl p-6 space-y-6">
+    <h1 class="text-2xl font-bold text-center">vCard QR Code Generator</h1>
+
+    <!-- Form -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <input id="firstName" class="border p-2 rounded" placeholder="First Name" />
+      <input id="lastName" class="border p-2 rounded" placeholder="Last Name" />
+      <input id="phone" class="border p-2 rounded" placeholder="Phone Number" />
+      <input id="email" class="border p-2 rounded" placeholder="Email" />
+      <input id="company" class="border p-2 rounded" placeholder="Company" />
+      <input id="title" class="border p-2 rounded" placeholder="Job Title" />
+      <input id="website" class="border p-2 rounded md:col-span-2" placeholder="Website" />
+    </div>
+
+    <button
+      onclick="generateQR()"
+      class="w-full bg-blue-600 text-white py-2 rounded-xl font-semibold hover:bg-blue-700 transition"
+    >
+      Generate QR Code
+    </button>
+
+    <!-- QR Output -->
+    <div class="flex flex-col items-center space-y-4">
+      <div id="qrcode" class="p-4 bg-white"></div>
+
+      <a
+        id="downloadBtn"
+        download="vcard-qr.png"
+        class="hidden bg-green-600 text-white px-6 py-2 rounded-xl hover:bg-green-700 transition"
+      >
+        Download QR Code
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function generateQR() {
+      const firstName = document.getElementById("firstName").value;
+      const lastName = document.getElementById("lastName").value;
+      const phone = document.getElementById("phone").value;
+      const email = document.getElementById("email").value;
+      const company = document.getElementById("company").value;
+      const title = document.getElementById("title").value;
+      const website = document.getElementById("website").value;
+
+      if (!firstName && !phone && !email) {
+        alert("Please enter at least a name, phone, or email.");
+        return;
+      }
+
+      const vCard = `BEGIN:VCARD
+VERSION:3.0
+N:${lastName};${firstName}
+FN:${firstName} ${lastName}
+ORG:${company}
+TITLE:${title}
+TEL;TYPE=CELL:${phone}
+EMAIL:${email}
+URL:${website}
+END:VCARD`;
+
+      // Clear old QR
+      document.getElementById("qrcode").innerHTML = "";
+
+      const qr = new QRCode(document.getElementById("qrcode"), {
+        text: vCard,
+        width: 256,
+        height: 256,
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      // Wait for QR to render, then enable download
+      setTimeout(() => {
+        const img = document.querySelector("#qrcode img");
+        if (img) {
+          const downloadBtn = document.getElementById("downloadBtn");
+          downloadBtn.href = img.src;
+          downloadBtn.classList.remove("hidden");
+        }
+      }, 300);
+    }
+  </script>
+</body>
+</html>
